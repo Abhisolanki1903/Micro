@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Data Entry</title>
+</head>
+<body>
+    <h1>Data Entry</h1>
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    <form method="post">
+        {% csrf_token %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Sample</th>
+                    <th>Sample Point</th>
+                    <th>Attribute</th>
+                    <th>Limit</th>
+                    <th>DOT</th>
+                    <th>24hrs(36&deg;C)</th>
+                    <th>48hrs</th>
+                    <th>72hrs(22&deg;C)</th>
+                    <th>Negative Control</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in table_rows %}
+                    {% for item in row.attributes %}
+                        <tr>
+                            {% if forloop.first %}
+                                <td rowspan="{{ attributes_count }}">{{ row.sample.name }}</td>
+                                <td rowspan="{{ attributes_count }}">{{ row.sample_point.name }}</td>
+                            {% endif %}
+                            <td>{{ item.attribute.name }}</td>
+                            <td>{{ item.attribute.limit }}</td>
+                            <td><input type="text" name="dot_{{ row.sample_point.id }}_{{ item.attribute.id }}" value="{{ item.observation.dot|default:'' }}"></td>
+                            <td><input type="text" name="obs_24hrs_{{ row.sample_point.id }}_{{ item.attribute.id }}" value="{{ item.observation.obs_24hrs|default:'' }}"></td>
+                            <td><input type="text" name="obs_48hrs_{{ row.sample_point.id }}_{{ item.attribute.id }}" value="{{ item.observation.obs_48hrs|default:'' }}"></td>
+                            <td><input type="text" name="obs_72hrs_{{ row.sample_point.id }}_{{ item.attribute.id }}" value="{{ item.observation.obs_72hrs|default:'' }}"></td>
+                            <td><input type="text" name="negative_control_{{ row.sample_point.id }}_{{ item.attribute.id }}" value="{{ item.observation.negative_control|default:'' }}"></td>
+                        </tr>
+                    {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+        <button type="submit">Save</button>
+    </form>
+    <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+</body>
+</html>
